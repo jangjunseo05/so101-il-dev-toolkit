@@ -29,7 +29,7 @@ pipeline/
 - `split_episodes()` — 에피소드 단위 train/val 분할.
 - `normalize()` / `unnormalize()`, `visualize_episode()`, `plot_action_distribution()`, `describe_preprocessing()` — ACT 학습 경로에서 실제로 쓰이는 정규화·전처리 방식을 그대로 반영한 QA용 진단 도구.
 
-`run_outlier_detection.py`, `run_visualization.py`, `run_clean_subset_example.py`가 녹화된 데이터셋에 위 기능을 실행합니다. 출력 예시는 [`reports/`](reports/)에 있습니다([`outlier_report.md`](reports/outlier_report.md), 궤적 플롯, action 분포 히스토그램).
+`run_outlier_detection.py`, `run_visualization.py`, `run_clean_subset_example.py`가 녹화된 데이터셋에 위 기능을 실행합니다. 출력 예시(초기 17개 에피소드 기준)는 [`reports/`](reports/)에 있고, 최종 50개 에피소드 QA 결과(무결성 문제 0건)는 [`docs/STEP2_RESULT_REPORT.md`](docs/STEP2_RESULT_REPORT.md)에 있습니다([`outlier_report.md`](reports/outlier_report.md), 궤적 플롯, action 분포 히스토그램).
 
 ### ③ ACT 학습 ([`pipeline/3_training/`](pipeline/3_training/))
 
@@ -42,10 +42,11 @@ pipeline/
 
 - `run_inference_mujoco.py` — 학습된 ACT 체크포인트를 불러와 MuJoCo 안에서 closed-loop pick-and-place rollout을 실행합니다(뷰어 모드 또는 headless 스모크 테스트 모드).
 - `run_inference_mujoco_bottle.py` — 병 작업 체크포인트용 버전입니다. 이 policy는 실제 웹캠 영상으로 학습됐기 때문에 MuJoCo 합성 렌더로 실행하면 파이프라인이 정상 동작하는지(NaN/Inf 없음, 유한한 action)만 확인할 수 있으며, 실제 파지·따르기 성공 여부는 검증하지 않습니다. 이 체크포인트의 실물 로봇 실행은 별도 프로젝트에서 다룹니다.
+- `eval_success_mujoco.py` · `eval_batch.py` — 물체 위치를 ±1cm 안에서 바꾼 20회로 성공률을 평가합니다. 시연 50회(학습 40 / 검증 10)로 학습한 step 10000이 18/20이었습니다(8000은 10/20, 6000은 13/20, 시뮬레이션). 기록: [`docs/STEP2_RESULT_REPORT.md`](docs/STEP2_RESULT_REPORT.md)
 
 ## 웹 대시보드 ([`dashboard/`](dashboard/))
 
-위 네 단계를 감싸는 Streamlit 앱(`streamlit run dashboard/app.py`)으로, 팀원이 터미널 없이 전체 루프를 실행할 수 있습니다.
+위 네 단계를 감싸는 Streamlit 앱(`streamlit run dashboard/app.py`)으로, 처음 쓰는 사람도 터미널 없이 전체 루프를 실행할 수 있습니다.
 
 0. **홈** — 맨 위 헬스 요약(episode 수·QA·학습 loss·성공률)과, 처음 쓰는 사람이 리더암 연결 → 포트 찾기·입력 → 모터 응답 시험 → 캘리브레이션 → 녹화 → QA → 학습 → 추론 평가를 순서대로 따라가는 단계별 가이드입니다. 단계별 완료 여부는 실제 상태(설정·캘리브레이션 파일·episode 수·QA 스냅샷·학습 run·평가 리포트)에서 읽습니다.
 1. **데이터 수집** — `run_teleop_real.py`를 subprocess로 시작/중지하며, 로컬 COM 포트 설정 폼과 웹 버튼으로 진행하는 리더암 캘리브레이션(`calibrate_leader_web.py`)을 제공합니다.
